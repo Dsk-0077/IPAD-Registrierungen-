@@ -168,6 +168,8 @@ const OPTIONS = {
   zubehoer: ["Schutzhülle", "Eingabestift", "Tastatur-Hülle", "Geräteversicherung"]
 };
 const KEY = "ipad-registrierungen";
+/* Formspree-Adresse hier eintragen, z. B. "https://formspree.io/f/abcdwxyz". Leer lassen = nur lokal speichern. */
+const FORMSPREE_URL = "https://formspree.io/f/xdeznozb";
 
 /* ===== Hilfsfunktionen ===== */
 const $ = s => document.querySelector(s);
@@ -225,12 +227,28 @@ function summary(){
   ];
   $("#summary").innerHTML = rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("");
 }
-f.onsubmit = e => {
+f.onsubmit = async e => {
   e.preventDefault();
   if (!valid()) return;
   const d = collect();
   d.id = Date.now();
   if (d.leasing !== "Leasing über die Schule") { d.modell = d.speicher = d.laufzeit = ""; d.zubehoer = ""; }
+  if (FORMSPREE_URL) {
+    const btn = $("#save"); btn.disabled = true; btn.textContent = "Wird gesendet …";
+    try {
+      const res = await fetch(FORMSPREE_URL, {
+        method: "POST",
+        headers: {"Content-Type": "application/json", "Accept": "application/json"},
+        body: JSON.stringify(d)
+      });
+      if (!res.ok) throw new Error(res.status);
+    } catch (err) {
+      alert("Senden fehlgeschlagen. Bitte Internetverbindung prüfen und erneut versuchen.");
+      btn.disabled = false; btn.textContent = "Registrierung speichern";
+      return;
+    }
+    btn.disabled = false; btn.textContent = "Registrierung speichern";
+  }
   const list = load(); list.push(d);
   if (!store(list)) return;
   f.hidden = true; $("#steps").hidden = true; $("#done").hidden = false;
