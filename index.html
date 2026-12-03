@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>iPad-Registrierung</title>
+<style>
+:root{--ink:#14202b;--muted:#5a6773;--paper:#f1f3f0;--card:#fff;--line:#d3d9d4;--accent:#0b5f73;--accent-d:#084a5a;--mark:#f0c24b;--err:#b3261e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.5 "Avenir Next","Segoe UI",system-ui,sans-serif}
+header{background:var(--ink);color:#fff;padding:20px 16px 0}
+.wrap{max-width:760px;margin:0 auto}
+h1{margin:0 0 4px;font-size:1.6rem;letter-spacing:-.01em}
+header p{margin:0 0 16px;color:#b8c4cc;font-size:.95rem}
+nav{display:flex;gap:4px}
+nav button{background:transparent;color:#b8c4cc;border:0;padding:10px 16px;font:inherit;cursor:pointer;border-radius:8px 8px 0 0}
+nav button[aria-selected="true"]{background:var(--paper);color:var(--ink);font-weight:600}
+main{padding:20px 16px 60px}
+.steps{display:flex;gap:6px;list-style:none;padding:0;margin:0 0 20px}
+.steps li{flex:1;padding-top:8px;border-top:4px solid var(--line);font-size:.85rem;color:var(--muted)}
+.steps li.done{border-color:var(--accent);color:var(--ink)}
+.steps li.now{border-color:var(--mark);color:var(--ink);font-weight:600}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:22px}
+h2{margin:0 0 16px;font-size:1.25rem}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.full{grid-column:1/-1}
+label{display:block;font-weight:600;font-size:.92rem;margin-bottom:4px}
+.hint{font-weight:400;color:var(--muted)}
+input,select,textarea{width:100%;font:inherit;padding:10px 12px;border:1px solid #aab3ad;border-radius:8px;background:#fff;color:var(--ink)}
+input[type=checkbox],input[type=radio]{width:auto;accent-color:var(--accent)}
+textarea{min-height:90px;resize:vertical}
+:focus-visible{outline:3px solid var(--mark);outline-offset:2px}
+fieldset{border:0;margin:0;padding:0;min-width:0}
+fieldset:disabled{opacity:.4}
+.choice{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px;cursor:pointer;font-weight:400}
+.choice:has(input:checked){border-color:var(--accent);background:#e8f2f4}
+.choice b{display:block}
+.choice span{color:var(--muted);font-size:.9rem}
+.checks label{display:flex;gap:10px;font-weight:400;margin:6px 0}
+.row{display:flex;justify-content:space-between;gap:10px;margin-top:22px}
+button.btn{font:inherit;font-weight:600;padding:11px 20px;border-radius:8px;border:1px solid var(--accent);background:var(--accent);color:#fff;cursor:pointer}
+button.btn:hover{background:var(--accent-d)}
+button.alt{background:#fff;color:var(--accent)}
+button.alt:hover{background:#e8f2f4}
+button.danger{border-color:var(--err);color:var(--err);background:#fff}
+button.danger:hover{background:#fbeceb}
+dl{margin:0;display:grid;grid-template-columns:max-content 1fr;gap:6px 18px}
+dt{color:var(--muted)}dd{margin:0;font-weight:600}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.tools input,.tools select{width:auto;flex:1;min-width:140px}
+.tablewrap{overflow-x:auto;background:#fff;border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%;font-size:.92rem}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{background:#e9ede9}
+.empty{padding:28px;text-align:center;color:var(--muted)}
+.ok{border-left:6px solid var(--accent)}
+[hidden]{display:none!important}
+@media(max-width:560px){.grid{grid-template-columns:1fr}.steps li span{display:none}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>iPad-Registrierung</h1>
+  <p>Schülerdaten, Leasing und Übergabe erfassen</p>
+  <nav role="tablist">
+    <button role="tab" id="tab-form" aria-selected="true">Neue Registrierung</button>
+    <button role="tab" id="tab-list" aria-selected="false">Übersicht für Lehrkräfte</button>
+  </nav>
+</div></header>
+
+<main class="wrap">
+<section id="view-form">
+  <ol class="steps" id="steps">
+    <li><span>Schüler:in</span></li><li><span>Leasing</span></li><li><span>Datum</span></li><li><span>Prüfen</span></li>
+  </ol>
+
+  <form id="f" class="card" autocomplete="off">
+    <!-- Seite 1 -->
+    <section data-step>
+      <h2>Angaben zur Schülerin oder zum Schüler</h2>
+      <div class="grid">
+        <div><label for="vorname">Vorname</label><input id="vorname" name="vorname" required></div>
+        <div><label for="nachname">Nachname</label><input id="nachname" name="nachname" required></div>
+        <div><label for="klasse">Klasse</label><input id="klasse" name="klasse" placeholder="z. B. 7b" required></div>
+        <div><label for="geburtsdatum">Geburtsdatum</label><input id="geburtsdatum" name="geburtsdatum" type="date" required></div>
+        <div class="full"><label for="eltern">Erziehungsberechtigte(r)</label><input id="eltern" name="eltern" required></div>
+        <div><label for="email">E-Mail</label><input id="email" name="email" type="email" required></div>
+        <div><label for="telefon">Telefon <span class="hint">(optional)</span></label><input id="telefon" name="telefon" type="tel"></div>
+      </div>
+    </section>
+
+    <!-- Seite 2 -->
+    <section data-step hidden>
+      <h2>Leasing-Auswahl</h2>
+      <label class="choice"><input type="radio" name="leasing" value="Leasing über die Schule" required><div><b>Leasing über die Schule</b><span>Gerät wird über den Schulvertrag geleast.</span></div></label>
+      <label class="choice"><input type="radio" name="leasing" value="Eigenes iPad"><div><b>Eigenes iPad</b><span>Das Gerät ist bereits vorhanden oder wird privat gekauft.</span></div></label>
+      <label class="choice"><input type="radio" name="leasing" value="Noch offen"><div><b>Noch offen</b><span>Die Entscheidung folgt später.</span></div></label>
+
+      <fieldset id="leasingDetails" disabled style="margin-top:16px">
+        <div class="grid">
+          <div><label for="modell">Modell</label><select id="modell" name="modell" required></select></div>
+          <div><label for="speicher">Speicher</label><select id="speicher" name="speicher" required></select></div>
+          <div><label for="laufzeit">Laufzeit</label><select id="laufzeit" name="laufzeit" required></select></div>
+          <div class="checks"><label style="margin-bottom:0">Zubehör</label><div id="zubehoer"></div></div>
+        </div>
+      </fieldset>
+    </section>
+
+    <!-- Seite 3 -->
+    <section data-step hidden>
+      <h2>Datum und Einverständnis</h2>
+      <div class="grid">
+        <div><label for="datum">Datum der Registrierung</label><input id="datum" name="datum" type="date" required></div>
+        <div><label for="uebergabe">Übergabe des Geräts <span class="hint">(optional)</span></label><input id="uebergabe" name="uebergabe" type="date"></div>
+        <div class="full"><label for="seriennummer">Seriennummer <span class="hint">(optional, falls schon bekannt)</span></label><input id="seriennummer" name="seriennummer"></div>
+        <div class="full"><label for="anmerkung">Anmerkungen <span class="hint">(optional)</span></label><textarea id="anmerkung" name="anmerkung"></textarea></div>
+        <div class="full checks">
+          <label><input type="checkbox" name="nutzung" value="ja" required> Die Nutzungsordnung für schulische iPads wurde gelesen und akzeptiert.</label>
+          <label><input type="checkbox" name="datenschutz" value="ja" required> Ich bin mit der Speicherung der Angaben zur Verwaltung der iPads einverstanden.</label>
+        </div>
+      </div>
+    </section>
+
+    <!-- Seite 4 -->
+    <section data-step hidden>
+      <h2>Angaben prüfen</h2>
+      <dl id="summary"></dl>
+    </section>
+
+    <div class="row">
+      <button type="button" class="btn alt" id="back" hidden>Zurück</button>
+      <button type="button" class="btn" id="next" style="margin-left:auto">Weiter</button>
+      <button type="submit" class="btn" id="save" hidden>Registrierung speichern</button>
+    </div>
+  </form>
+
+  <div class="card ok" id="done" hidden>
+    <h2>Registrierung gespeichert</h2>
+    <p id="doneText"></p>
+    <button class="btn" id="again">Weitere Registrierung</button>
+  </div>
+</section>
+
+<section id="view-list" hidden>
+  <div class="tools">
+    <input type="search" id="q" placeholder="Name suchen" aria-label="Name suchen">
+    <select id="fKlasse" aria-label="Klasse filtern"><option value="">Alle Klassen</option></select>
+    <button class="btn alt" id="csv">CSV exportieren</button>
+  </div>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Name</th><th>Klasse</th><th>Leasing</th><th>Modell</th><th>Datum</th><th></th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <div class="empty" id="empty" hidden>Noch keine Registrierungen vorhanden.</div>
+  </div>
+  <p id="count" style="color:var(--muted)"></p>
+  <button class="btn danger" id="wipe">Alle Einträge löschen</button>
+</section>
+</main>
+
+<script>
+/* ===== Hier kannst du die Auswahlmöglichkeiten anpassen ===== */
+const OPTIONS = {
+  modelle: ["iPad (10. Generation)", "iPad Air", "iPad mini"],
+  speicher: ["64 GB", "128 GB", "256 GB"],
+  laufzeiten: ["24 Monate", "36 Monate"],
+  zubehoer: ["Schutzhülle", "Eingabestift", "Tastatur-Hülle", "Geräteversicherung"]
+};
+const KEY = "ipad-registrierungen";
+
+/* ===== Hilfsfunktionen ===== */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fmt = d => d ? d.split("-").reverse().join(".") : "–";
+const today = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+function load(){ try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch(e){ return []; } }
+function store(list){ try { localStorage.setItem(KEY, JSON.stringify(list)); return true; } catch(e){ alert("Speichern im Browser nicht möglich."); return false; } }
+
+/* ===== Auswahlfelder füllen ===== */
+const fill = (sel, arr) => $(sel).innerHTML = arr.map(o => `<option>${esc(o)}</option>`).join("");
+fill("#modell", OPTIONS.modelle); fill("#speicher", OPTIONS.speicher); fill("#laufzeit", OPTIONS.laufzeiten);
+$("#zubehoer").innerHTML = OPTIONS.zubehoer.map(z => `<label><input type="checkbox" name="zubehoer" value="${esc(z)}"> ${esc(z)}</label>`).join("");
+$("#datum").value = today();
+
+/* ===== Formular mit Seiten ===== */
+const f = $("#f"), pages = [...f.querySelectorAll("[data-step]")], stepEls = [...$("#steps").children];
+let cur = 0;
+
+function show(n){
+  cur = n;
+  pages.forEach((p, i) => p.hidden = i !== n);
+  stepEls.forEach((s, i) => s.className = i < n ? "done" : i === n ? "now" : "");
+  $("#back").hidden = n === 0;
+  $("#next").hidden = n === pages.length - 1;
+  $("#save").hidden = n !== pages.length - 1;
+  if (n === pages.length - 1) summary();
+  window.scrollTo({top: 0});
+}
+function valid(){
+  for (const el of pages[cur].querySelectorAll("input,select,textarea")) {
+    if (!el.checkValidity()) { el.reportValidity(); return false; }
+  }
+  return true;
+}
+$("#next").onclick = () => { if (valid()) show(cur + 1); };
+$("#back").onclick = () => show(cur - 1);
+f.addEventListener("change", e => {
+  if (e.target.name === "leasing") $("#leasingDetails").disabled = e.target.value !== "Leasing über die Schule";
+});
+
+function collect(){
+  const d = Object.fromEntries(new FormData(f));
+  d.zubehoer = new FormData(f).getAll("zubehoer").join(", ");
+  return d;
+}
+function summary(){
+  const d = collect(), leasing = d.leasing === "Leasing über die Schule";
+  const rows = [
+    ["Name", `${d.vorname} ${d.nachname}`], ["Klasse", d.klasse], ["Geburtsdatum", fmt(d.geburtsdatum)],
+    ["Erziehungsberechtigte(r)", d.eltern], ["E-Mail", d.email], ["Telefon", d.telefon || "–"],
+    ["Leasing", d.leasing],
+    ...(leasing ? [["Modell", `${d.modell}, ${d.speicher}`], ["Laufzeit", d.laufzeit], ["Zubehör", d.zubehoer || "keins"]] : []),
+    ["Registriert am", fmt(d.datum)], ["Übergabe", fmt(d.uebergabe)], ["Seriennummer", d.seriennummer || "–"], ["Anmerkungen", d.anmerkung || "–"]
+  ];
+  $("#summary").innerHTML = rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("");
+}
+f.onsubmit = e => {
+  e.preventDefault();
+  if (!valid()) return;
+  const d = collect();
+  d.id = Date.now();
+  if (d.leasing !== "Leasing über die Schule") { d.modell = d.speicher = d.laufzeit = ""; d.zubehoer = ""; }
+  const list = load(); list.push(d);
+  if (!store(list)) return;
+  f.hidden = true; $("#steps").hidden = true; $("#done").hidden = false;
+  $("#doneText").textContent = `${d.vorname} ${d.nachname} (${d.klasse}) wurde erfasst.`;
+};
+$("#again").onclick = () => {
+  f.reset(); $("#datum").value = today(); $("#leasingDetails").disabled = true;
+  f.hidden = false; $("#steps").hidden = false; $("#done").hidden = true; show(0);
+};
+show(0);
+
+/* ===== Übersicht ===== */
+const COLS = [["nachname","Nachname"],["vorname","Vorname"],["klasse","Klasse"],["geburtsdatum","Geburtsdatum"],["eltern","Erziehungsberechtigte(r)"],["email","E-Mail"],["telefon","Telefon"],["leasing","Leasing"],["modell","Modell"],["speicher","Speicher"],["laufzeit","Laufzeit"],["zubehoer","Zubehör"],["datum","Registriert am"],["uebergabe","Übergabe"],["seriennummer","Seriennummer"],["anmerkung","Anmerkungen"]];
+
+function renderList(){
+  const all = load(), q = $("#q").value.trim().toLowerCase(), k = $("#fKlasse").value;
+  const klassen = [...new Set(all.map(x => x.klasse))].sort();
+  $("#fKlasse").innerHTML = `<option value="">Alle Klassen</option>` + klassen.map(c => `<option${c === k ? " selected" : ""}>${esc(c)}</option>`).join("");
+  const list = all.filter(x => (!k || x.klasse === k) && (`${x.vorname} ${x.nachname}`.toLowerCase().includes(q)));
+  $("#rows").innerHTML = list.map(x => `<tr><td>${esc(x.nachname)}, ${esc(x.vorname)}</td><td>${esc(x.klasse)}</td><td>${esc(x.leasing)}</td><td>${esc(x.modell || "–")}</td><td>${fmt(x.datum)}</td><td><button class="btn alt danger" data-del="${x.id}">Löschen</button></td></tr>`).join("");
+  $("#empty").hidden = list.length > 0;
+  $("#count").textContent = `${list.length} von ${all.length} Registrierungen`;
+}
+$("#q").oninput = renderList; $("#fKlasse").onchange = renderList;
+$("#rows").onclick = e => {
+  const id = e.target.dataset.del; if (!id) return;
+  if (confirm("Diesen Eintrag löschen?")) { store(load().filter(x => String(x.id) !== id)); renderList(); }
+};
+$("#wipe").onclick = () => { if (confirm("Wirklich ALLE Einträge löschen?")) { store([]); renderList(); } };
+$("#csv").onclick = () => {
+  const q = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
+  const lines = [COLS.map(c => q(c[1])).join(";"), ...load().map(x => COLS.map(c => q(x[c[0]])).join(";"))];
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob(["\ufeff" + lines.join("\r\n")], {type: "text/csv;charset=utf-8"}));
+  a.download = `ipad-registrierungen-${today()}.csv`; a.click(); URL.revokeObjectURL(a.href);
+};
+
+/* ===== Tabs ===== */
+function tab(name){
+  const isForm = name === "form";
+  $("#view-form").hidden = !isForm; $("#view-list").hidden = isForm;
+  $("#tab-form").setAttribute("aria-selected", isForm); $("#tab-list").setAttribute("aria-selected", !isForm);
+  if (!isForm) renderList();
+}
+$("#tab-form").onclick = () => tab("form"); $("#tab-list").onclick = () => tab("list");
+</script>
+</body>
+</html>
