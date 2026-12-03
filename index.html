@@ -106,6 +106,12 @@ th{background:#efe9e3}
     <section data-step hidden>
       <h2>iPad von der Schule</h2>
       <div class="info"><b>Die Schule stellt die iPads zur Verfügung.</b></div>
+      <div class="grid">
+        <div><label for="modell">Modell</label><select id="modell" name="modell" required></select></div>
+        <div><label for="speicher">Speicher</label><select id="speicher" name="speicher" required></select></div>
+        <div class="full"><label for="ausleihdauer">Ausleihdauer</label><select id="ausleihdauer" name="ausleihdauer" required></select></div>
+        <div class="full checks"><label style="font-weight:600;margin-bottom:0">Ausgegebenes Zubehör <span class="hint">(optional)</span></label><div id="zubehoer"></div></div>
+      </div>
     </section>
 
     <!-- Seite 3 -->
@@ -114,6 +120,8 @@ th{background:#efe9e3}
       <div class="grid">
         <div><label for="datum">Datum der Registrierung</label><input id="datum" name="datum" type="date" required></div>
         <div><label for="uebergabe">Übergabe des Geräts <span class="hint">(optional)</span></label><input id="uebergabe" name="uebergabe" type="date"></div>
+        <div><label for="rueckgabe">Rückgabe geplant <span class="hint">(optional)</span></label><input id="rueckgabe" name="rueckgabe" type="date"></div>
+        <div><label for="zustand">Zustand bei Übergabe <span class="hint">(optional)</span></label><select id="zustand" name="zustand"></select></div>
         <div class="full"><label for="seriennummer">Seriennummer <span class="hint">(optional, falls schon bekannt)</span></label><input id="seriennummer" name="seriennummer"></div>
         <div class="full"><label for="anmerkung">Anmerkungen <span class="hint">(optional)</span></label><textarea id="anmerkung" name="anmerkung"></textarea></div>
         <div class="full checks">
@@ -151,7 +159,7 @@ th{background:#efe9e3}
   </div>
   <div class="tablewrap">
     <table>
-      <thead><tr><th>Name</th><th>Klasse</th><th>Seriennummer</th><th>Datum</th><th></th></tr></thead>
+      <thead><tr><th>Name</th><th>Klasse</th><th>Modell</th><th>Seriennummer</th><th>Datum</th><th></th></tr></thead>
       <tbody id="rows"></tbody>
     </table>
     <div class="empty" id="empty" hidden>Noch keine Registrierungen vorhanden.</div>
@@ -163,6 +171,14 @@ th{background:#efe9e3}
 <footer class="foot wrap">Heinz-Nixdorf-Berufskolleg</footer>
 
 <script>
+/* ===== Hier kannst du die Auswahlmöglichkeiten anpassen ===== */
+const OPTIONS = {
+  modelle: ["iPad (10. Generation)", "iPad Air", "iPad mini"],
+  speicher: ["64 GB", "128 GB", "256 GB"],
+  ausleihdauer: ["Ein Schuljahr", "Bis zum Ende des Bildungsgangs", "Anderer Zeitraum (siehe Anmerkungen)"],
+  zubehoer: ["Schutzhülle", "Eingabestift", "Tastatur-Hülle", "Ladekabel und Netzteil"],
+  zustand: ["Neuwertig", "Gebraucht, einwandfrei", "Mit Gebrauchsspuren"]
+};
 const KEY = "ipad-registrierungen";
 /* Formspree-Adresse hier eintragen, z. B. "https://formspree.io/f/abcdwxyz". Leer lassen = nur lokal speichern. */
 const FORMSPREE_URL = "https://formspree.io/f/xdeznozb";
@@ -175,6 +191,11 @@ const today = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000
 function load(){ try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch(e){ return []; } }
 function store(list){ try { localStorage.setItem(KEY, JSON.stringify(list)); return true; } catch(e){ alert("Speichern im Browser nicht möglich."); return false; } }
 
+/* ===== Auswahlfelder füllen ===== */
+const fill = (sel, arr) => $(sel).innerHTML = arr.map(o => `<option>${esc(o)}</option>`).join("");
+fill("#modell", OPTIONS.modelle); fill("#speicher", OPTIONS.speicher); fill("#ausleihdauer", OPTIONS.ausleihdauer); fill("#zustand", OPTIONS.zustand);
+$("#zustand").insertAdjacentHTML("afterbegin", '<option value="">nicht angegeben</option>'); $("#zustand").value = "";
+$("#zubehoer").innerHTML = OPTIONS.zubehoer.map(z => `<label><input type="checkbox" name="zubehoer" value="${esc(z)}"> ${esc(z)}</label>`).join("");
 $("#datum").value = today();
 
 /* ===== Formular mit Seiten ===== */
@@ -202,6 +223,7 @@ $("#back").onclick = () => show(cur - 1);
 
 function collect(){
   const d = Object.fromEntries(new FormData(f));
+  d.zubehoer = new FormData(f).getAll("zubehoer").join(", ");
   return d;
 }
 function summary(){
@@ -209,7 +231,8 @@ function summary(){
   const rows = [
     ["Name", `${d.vorname} ${d.nachname}`], ["Klasse", d.klasse], ["Geburtsdatum", fmt(d.geburtsdatum)],
     ["Erziehungsberechtigte(r)", d.eltern], ["E-Mail", d.email], ["Telefon", d.telefon || "–"],
-    ["Registriert am", fmt(d.datum)], ["Übergabe", fmt(d.uebergabe)], ["Seriennummer", d.seriennummer || "–"], ["Anmerkungen", d.anmerkung || "–"]
+    ["iPad", `${d.modell}, ${d.speicher}`], ["Ausleihdauer", d.ausleihdauer], ["Zubehör", d.zubehoer || "keins"],
+    ["Registriert am", fmt(d.datum)], ["Übergabe", fmt(d.uebergabe)], ["Rückgabe geplant", fmt(d.rueckgabe)], ["Zustand bei Übergabe", d.zustand || "–"], ["Seriennummer", d.seriennummer || "–"], ["Anmerkungen", d.anmerkung || "–"]
   ];
   $("#summary").innerHTML = rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("");
 }
@@ -246,14 +269,14 @@ $("#again").onclick = () => {
 show(0);
 
 /* ===== Übersicht ===== */
-const COLS = [["nachname","Nachname"],["vorname","Vorname"],["klasse","Klasse"],["geburtsdatum","Geburtsdatum"],["eltern","Erziehungsberechtigte(r)"],["email","E-Mail"],["telefon","Telefon"],["datum","Registriert am"],["uebergabe","Übergabe"],["seriennummer","Seriennummer"],["anmerkung","Anmerkungen"]];
+const COLS = [["nachname","Nachname"],["vorname","Vorname"],["klasse","Klasse"],["geburtsdatum","Geburtsdatum"],["eltern","Erziehungsberechtigte(r)"],["email","E-Mail"],["telefon","Telefon"],["modell","Modell"],["speicher","Speicher"],["ausleihdauer","Ausleihdauer"],["zubehoer","Zubehör"],["datum","Registriert am"],["uebergabe","Übergabe"],["rueckgabe","Rückgabe geplant"],["zustand","Zustand bei Übergabe"],["seriennummer","Seriennummer"],["anmerkung","Anmerkungen"]];
 
 function renderList(){
   const all = load(), q = $("#q").value.trim().toLowerCase(), k = $("#fKlasse").value;
   const klassen = [...new Set(all.map(x => x.klasse))].sort();
   $("#fKlasse").innerHTML = `<option value="">Alle Klassen</option>` + klassen.map(c => `<option${c === k ? " selected" : ""}>${esc(c)}</option>`).join("");
   const list = all.filter(x => (!k || x.klasse === k) && (`${x.vorname} ${x.nachname}`.toLowerCase().includes(q)));
-  $("#rows").innerHTML = list.map(x => `<tr><td>${esc(x.nachname)}, ${esc(x.vorname)}</td><td>${esc(x.klasse)}</td><td>${esc(x.seriennummer || "–")}</td><td>${fmt(x.datum)}</td><td><button class="btn alt danger" data-del="${x.id}">Löschen</button></td></tr>`).join("");
+  $("#rows").innerHTML = list.map(x => `<tr><td>${esc(x.nachname)}, ${esc(x.vorname)}</td><td>${esc(x.klasse)}</td><td>${esc(x.modell || "–")}</td><td>${esc(x.seriennummer || "–")}</td><td>${fmt(x.datum)}</td><td><button class="btn alt danger" data-del="${x.id}">Löschen</button></td></tr>`).join("");
   $("#empty").hidden = list.length > 0;
   $("#count").textContent = `${list.length} von ${all.length} Registrierungen`;
 }
