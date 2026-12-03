@@ -45,6 +45,8 @@ fieldset:disabled{opacity:.4}
 .choice:has(input:checked){border-color:var(--accent);background:#f7efee}
 .choice b{display:block}
 .choice span{color:var(--muted);font-size:.9rem}
+.info{margin:0 0 16px;padding:12px 14px;border-left:5px solid var(--mark);background:#fcf2e5;border-radius:8px;font-size:.95rem}
+.info b{display:block;margin-bottom:2px}
 .checks label{display:flex;gap:10px;font-weight:400;margin:6px 0}
 .row{display:flex;justify-content:space-between;gap:10px;margin-top:22px}
 button.btn{font:inherit;font-weight:600;padding:11px 20px;border-radius:8px;border:1px solid var(--accent);background:var(--accent);color:#fff;cursor:pointer}
@@ -103,6 +105,7 @@ th{background:#efe9e3}
     <!-- Seite 2 -->
     <section data-step hidden>
       <h2>Leasing-Auswahl</h2>
+      <div class="info"><b>Das Leasing ist kostenlos</b>Es muss lediglich dieses Formular ausgefüllt werden. Es dient dabei wie ein Vertrag.</div>
       <label class="choice"><input type="radio" name="leasing" value="Leasing über die Schule" required><div><b>Leasing über die Schule</b><span>Gerät wird über den Schulvertrag geleast.</span></div></label>
       <label class="choice"><input type="radio" name="leasing" value="Eigenes iPad"><div><b>Eigenes iPad</b><span>Das Gerät ist bereits vorhanden oder wird privat gekauft.</span></div></label>
       <label class="choice"><input type="radio" name="leasing" value="Noch offen"><div><b>Noch offen</b><span>Die Entscheidung folgt später.</span></div></label>
