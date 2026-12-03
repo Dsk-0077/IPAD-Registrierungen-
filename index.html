@@ -84,7 +84,7 @@ th{background:#efe9e3}
 <main class="wrap">
 <section id="view-form">
   <ol class="steps" id="steps">
-    <li><i>1</i><span>Schüler:in</span></li><li><i>2</i><span>Leasing</span></li><li><i>3</i><span>Datum</span></li><li><i>4</i><span>Prüfen</span></li>
+    <li><i>1</i><span>Schüler:in</span></li><li><i>2</i><span>Gerät</span></li><li><i>3</i><span>Datum</span></li><li><i>4</i><span>Prüfen</span></li>
   </ol>
 
   <form id="f" class="card" autocomplete="off">
@@ -104,20 +104,8 @@ th{background:#efe9e3}
 
     <!-- Seite 2 -->
     <section data-step hidden>
-      <h2>Leasing-Auswahl</h2>
-      <div class="info"><b>iPad von der Schule</b>Das iPad wird von der Schule zur Verfügung gestellt. Dafür muss nur dieses Formular ausgefüllt werden, es dient wie ein Vertrag.</div>
-      <label class="choice"><input type="radio" name="leasing" value="Leasing über die Schule" required><div><b>Leasing über die Schule</b><span>Gerät wird über den Schulvertrag geleast.</span></div></label>
-      <label class="choice"><input type="radio" name="leasing" value="Eigenes iPad"><div><b>Eigenes iPad</b><span>Das Gerät ist bereits vorhanden oder wird privat gekauft.</span></div></label>
-      <label class="choice"><input type="radio" name="leasing" value="Noch offen"><div><b>Noch offen</b><span>Die Entscheidung folgt später.</span></div></label>
-
-      <fieldset id="leasingDetails" disabled style="margin-top:16px">
-        <div class="grid">
-          <div><label for="modell">Modell</label><select id="modell" name="modell" required></select></div>
-          <div><label for="speicher">Speicher</label><select id="speicher" name="speicher" required></select></div>
-          <div><label for="laufzeit">Laufzeit</label><select id="laufzeit" name="laufzeit" required></select></div>
-          <div class="checks"><label style="margin-bottom:0">Zubehör</label><div id="zubehoer"></div></div>
-        </div>
-      </fieldset>
+      <h2>iPad von der Schule</h2>
+      <div class="info"><b>Die Schule stellt die iPads zur Verfügung.</b></div>
     </section>
 
     <!-- Seite 3 -->
@@ -163,7 +151,7 @@ th{background:#efe9e3}
   </div>
   <div class="tablewrap">
     <table>
-      <thead><tr><th>Name</th><th>Klasse</th><th>Leasing</th><th>Modell</th><th>Datum</th><th></th></tr></thead>
+      <thead><tr><th>Name</th><th>Klasse</th><th>Seriennummer</th><th>Datum</th><th></th></tr></thead>
       <tbody id="rows"></tbody>
     </table>
     <div class="empty" id="empty" hidden>Noch keine Registrierungen vorhanden.</div>
@@ -175,13 +163,6 @@ th{background:#efe9e3}
 <footer class="foot wrap">Heinz-Nixdorf-Berufskolleg</footer>
 
 <script>
-/* ===== Hier kannst du die Auswahlmöglichkeiten anpassen ===== */
-const OPTIONS = {
-  modelle: ["iPad (10. Generation)", "iPad Air", "iPad mini"],
-  speicher: ["64 GB", "128 GB", "256 GB"],
-  laufzeiten: ["24 Monate", "36 Monate"],
-  zubehoer: ["Schutzhülle", "Eingabestift", "Tastatur-Hülle", "Geräteversicherung"]
-};
 const KEY = "ipad-registrierungen";
 /* Formspree-Adresse hier eintragen, z. B. "https://formspree.io/f/abcdwxyz". Leer lassen = nur lokal speichern. */
 const FORMSPREE_URL = "https://formspree.io/f/xdeznozb";
@@ -194,10 +175,6 @@ const today = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000
 function load(){ try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch(e){ return []; } }
 function store(list){ try { localStorage.setItem(KEY, JSON.stringify(list)); return true; } catch(e){ alert("Speichern im Browser nicht möglich."); return false; } }
 
-/* ===== Auswahlfelder füllen ===== */
-const fill = (sel, arr) => $(sel).innerHTML = arr.map(o => `<option>${esc(o)}</option>`).join("");
-fill("#modell", OPTIONS.modelle); fill("#speicher", OPTIONS.speicher); fill("#laufzeit", OPTIONS.laufzeiten);
-$("#zubehoer").innerHTML = OPTIONS.zubehoer.map(z => `<label><input type="checkbox" name="zubehoer" value="${esc(z)}"> ${esc(z)}</label>`).join("");
 $("#datum").value = today();
 
 /* ===== Formular mit Seiten ===== */
@@ -222,22 +199,16 @@ function valid(){
 }
 $("#next").onclick = () => { if (valid()) show(cur + 1); };
 $("#back").onclick = () => show(cur - 1);
-f.addEventListener("change", e => {
-  if (e.target.name === "leasing") $("#leasingDetails").disabled = e.target.value !== "Leasing über die Schule";
-});
 
 function collect(){
   const d = Object.fromEntries(new FormData(f));
-  d.zubehoer = new FormData(f).getAll("zubehoer").join(", ");
   return d;
 }
 function summary(){
-  const d = collect(), leasing = d.leasing === "Leasing über die Schule";
+  const d = collect();
   const rows = [
     ["Name", `${d.vorname} ${d.nachname}`], ["Klasse", d.klasse], ["Geburtsdatum", fmt(d.geburtsdatum)],
     ["Erziehungsberechtigte(r)", d.eltern], ["E-Mail", d.email], ["Telefon", d.telefon || "–"],
-    ["Leasing", d.leasing],
-    ...(leasing ? [["Modell", `${d.modell}, ${d.speicher}`], ["Laufzeit", d.laufzeit], ["Zubehör", d.zubehoer || "keins"]] : []),
     ["Registriert am", fmt(d.datum)], ["Übergabe", fmt(d.uebergabe)], ["Seriennummer", d.seriennummer || "–"], ["Anmerkungen", d.anmerkung || "–"]
   ];
   $("#summary").innerHTML = rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("");
@@ -247,7 +218,6 @@ f.onsubmit = async e => {
   if (!valid()) return;
   const d = collect();
   d.id = Date.now();
-  if (d.leasing !== "Leasing über die Schule") { d.modell = d.speicher = d.laufzeit = ""; d.zubehoer = ""; }
   if (FORMSPREE_URL) {
     const btn = $("#save"); btn.disabled = true; btn.textContent = "Wird gesendet …";
     try {
@@ -270,20 +240,20 @@ f.onsubmit = async e => {
   $("#doneText").textContent = `${d.vorname} ${d.nachname} (${d.klasse}) wurde erfasst.`;
 };
 $("#again").onclick = () => {
-  f.reset(); $("#datum").value = today(); $("#leasingDetails").disabled = true;
+  f.reset(); $("#datum").value = today();
   f.hidden = false; $("#steps").hidden = false; $("#done").hidden = true; show(0);
 };
 show(0);
 
 /* ===== Übersicht ===== */
-const COLS = [["nachname","Nachname"],["vorname","Vorname"],["klasse","Klasse"],["geburtsdatum","Geburtsdatum"],["eltern","Erziehungsberechtigte(r)"],["email","E-Mail"],["telefon","Telefon"],["leasing","Leasing"],["modell","Modell"],["speicher","Speicher"],["laufzeit","Laufzeit"],["zubehoer","Zubehör"],["datum","Registriert am"],["uebergabe","Übergabe"],["seriennummer","Seriennummer"],["anmerkung","Anmerkungen"]];
+const COLS = [["nachname","Nachname"],["vorname","Vorname"],["klasse","Klasse"],["geburtsdatum","Geburtsdatum"],["eltern","Erziehungsberechtigte(r)"],["email","E-Mail"],["telefon","Telefon"],["datum","Registriert am"],["uebergabe","Übergabe"],["seriennummer","Seriennummer"],["anmerkung","Anmerkungen"]];
 
 function renderList(){
   const all = load(), q = $("#q").value.trim().toLowerCase(), k = $("#fKlasse").value;
   const klassen = [...new Set(all.map(x => x.klasse))].sort();
   $("#fKlasse").innerHTML = `<option value="">Alle Klassen</option>` + klassen.map(c => `<option${c === k ? " selected" : ""}>${esc(c)}</option>`).join("");
   const list = all.filter(x => (!k || x.klasse === k) && (`${x.vorname} ${x.nachname}`.toLowerCase().includes(q)));
-  $("#rows").innerHTML = list.map(x => `<tr><td>${esc(x.nachname)}, ${esc(x.vorname)}</td><td>${esc(x.klasse)}</td><td>${esc(x.leasing)}</td><td>${esc(x.modell || "–")}</td><td>${fmt(x.datum)}</td><td><button class="btn alt danger" data-del="${x.id}">Löschen</button></td></tr>`).join("");
+  $("#rows").innerHTML = list.map(x => `<tr><td>${esc(x.nachname)}, ${esc(x.vorname)}</td><td>${esc(x.klasse)}</td><td>${esc(x.seriennummer || "–")}</td><td>${fmt(x.datum)}</td><td><button class="btn alt danger" data-del="${x.id}">Löschen</button></td></tr>`).join("");
   $("#empty").hidden = list.length > 0;
   $("#count").textContent = `${list.length} von ${all.length} Registrierungen`;
 }
