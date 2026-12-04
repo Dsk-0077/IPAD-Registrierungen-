@@ -65,6 +65,7 @@ th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);whit
 th{background:#efe9e3}
 .empty{padding:28px;text-align:center;color:var(--muted)}
 .ok{border-left:6px solid var(--accent)}
+.lock{max-width:420px;margin:30px auto}.lock .err{color:var(--err);font-size:.9rem;margin:8px 0 0;min-height:1.3em}
 [hidden]{display:none!important}
 @media(max-width:560px){.grid{grid-template-columns:1fr}.steps li span{display:none}}
 </style>
@@ -152,6 +153,14 @@ th{background:#efe9e3}
 </section>
 
 <section id="view-list" hidden>
+  <form id="lock" class="card lock" autocomplete="off">
+    <h2>Geschützter Bereich</h2>
+    <label for="pw">Passwort für Lehrkräfte</label>
+    <input id="pw" type="password" autocomplete="off" required>
+    <p class="err" id="pwErr" role="alert"></p>
+    <div class="row" style="margin-top:10px"><span></span><button class="btn" type="submit">Entsperren</button></div>
+  </form>
+  <div id="listBody" hidden>
   <div class="tools">
     <input type="search" id="q" placeholder="Name suchen" aria-label="Name suchen">
     <select id="fKlasse" aria-label="Klasse filtern"><option value="">Alle Klassen</option></select>
@@ -166,6 +175,7 @@ th{background:#efe9e3}
   </div>
   <p id="count" style="color:var(--muted)"></p>
   <button class="btn danger" id="wipe">Alle Einträge löschen</button>
+  </div>
 </section>
 </main>
 <footer class="foot wrap">Heinz-Nixdorf-Berufskolleg</footer>
@@ -180,6 +190,11 @@ const OPTIONS = {
   zustand: ["Neuwertig", "Gebraucht, einwandfrei", "Mit Gebrauchsspuren"]
 };
 const KEY = "ipad-registrierungen";
+/* Passwort für die Lehrkräfte-Übersicht. Hier steht nur der SHA-256-Hash (aktuell für "12345").
+   Neues Passwort: Hash z. B. auf einer SHA-256-Seite erzeugen und hier einsetzen. */
+const PW_HASH = "5994471abb01112afcc18159f6cc74b4f511b99806da59b3caf5a9c173cacfc5";
+let unlocked = false;
+async function sha256(t){ const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join(""); }
 /* Formspree-Adresse hier eintragen, z. B. "https://formspree.io/f/abcdwxyz". Leer lassen = nur lokal speichern. */
 const FORMSPREE_URL = "https://formspree.io/f/xdeznozb";
 
@@ -282,11 +297,13 @@ function renderList(){
 }
 $("#q").oninput = renderList; $("#fKlasse").onchange = renderList;
 $("#rows").onclick = e => {
+  if (!unlocked) return;
   const id = e.target.dataset.del; if (!id) return;
   if (confirm("Diesen Eintrag löschen?")) { store(load().filter(x => String(x.id) !== id)); renderList(); }
 };
-$("#wipe").onclick = () => { if (confirm("Wirklich ALLE Einträge löschen?")) { store([]); renderList(); } };
+$("#wipe").onclick = () => { if (!unlocked) return; if (confirm("Wirklich ALLE Einträge löschen?")) { store([]); renderList(); } };
 $("#csv").onclick = () => {
+  if (!unlocked) return;
   const q = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
   const lines = [COLS.map(c => q(c[1])).join(";"), ...load().map(x => COLS.map(c => q(x[c[0]])).join(";"))];
   const a = document.createElement("a");
@@ -299,8 +316,19 @@ function tab(name){
   const isForm = name === "form";
   $("#view-form").hidden = !isForm; $("#view-list").hidden = isForm;
   $("#tab-form").setAttribute("aria-selected", isForm); $("#tab-list").setAttribute("aria-selected", !isForm);
-  if (!isForm) renderList();
+  if (isForm) unlocked = false;
+  showList();
 }
+function showList(){
+  $("#lock").hidden = unlocked; $("#listBody").hidden = !unlocked;
+  if (unlocked) renderList(); else { $("#pw").value = ""; $("#pwErr").textContent = ""; }
+}
+$("#lock").onsubmit = async e => {
+  e.preventDefault();
+  if (!(window.crypto && crypto.subtle)) { $("#pwErr").textContent = "Bitte die Seite über https:// öffnen."; return; }
+  if (await sha256($("#pw").value) === PW_HASH) { unlocked = true; showList(); }
+  else { $("#pwErr").textContent = "Falsches Passwort."; $("#pw").select(); }
+};
 $("#tab-form").onclick = () => tab("form"); $("#tab-list").onclick = () => tab("list");
 </script>
 </body>
