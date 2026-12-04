@@ -98,7 +98,7 @@ th{background:#efe9e3}
         <div><label for="klasse">Klasse</label><input id="klasse" name="klasse" placeholder="z. B. 7b" required></div>
         <div><label for="geburtsdatum">Geburtsdatum</label><input id="geburtsdatum" name="geburtsdatum" type="date" required></div>
         <div class="full"><label for="eltern">Erziehungsberechtigte(r)</label><input id="eltern" name="eltern" required></div>
-        <div><label for="email">E-Mail</label><input id="email" name="email" type="email" required></div>
+        <div><label for="email">E-Mail</label><input id="email" name="email" type="email" required pattern="[^\s@]+@[^\s@]+\.[^\s@]{2,}" title="Bitte eine vollständige E-Mail-Adresse eingeben, z. B. name@beispiel.de"></div>
         <div><label for="telefon">Telefon <span class="hint">(optional)</span></label><input id="telefon" name="telefon" type="tel"></div>
       </div>
     </section>
@@ -239,6 +239,7 @@ $("#back").onclick = () => show(cur - 1);
 function collect(){
   const d = Object.fromEntries(new FormData(f));
   d.zubehoer = new FormData(f).getAll("zubehoer").join(", ");
+  d.email = (d.email || "").trim();
   return d;
 }
 function summary(){
