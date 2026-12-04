@@ -264,9 +264,14 @@ f.onsubmit = async e => {
         headers: {"Content-Type": "application/json", "Accept": "application/json"},
         body: JSON.stringify(d)
       });
-      if (!res.ok) throw new Error(res.status);
+      if (!res.ok) {
+        let msg = "";
+        try { const j = await res.json(); msg = (j.errors || []).map(x => x.message).join(", ") || j.error || ""; } catch (_) {}
+        throw new Error("Formspree antwortet mit Fehler " + res.status + (msg ? ": " + msg : ""));
+      }
     } catch (err) {
-      alert("Senden fehlgeschlagen. Bitte Internetverbindung prüfen und erneut versuchen.");
+      const grund = err instanceof TypeError ? "Keine Verbindung zu Formspree (Netz, Schulfilter oder Werbeblocker?)" : err.message;
+      alert("Senden fehlgeschlagen.\n\nGrund: " + grund + "\n\nBitte erneut versuchen.");
       btn.disabled = false; btn.textContent = "Registrierung speichern";
       return;
     }
